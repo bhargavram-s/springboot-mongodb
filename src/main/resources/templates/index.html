@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
@@ -11,9 +11,6 @@
     <link rel="stylesheet"
           th:href="@{/webjars/bootstrap/3.3.7/css/bootstrap.min.css}">
 
-    <script th:src="@{/webjars/jquery/3.2.1/jquery.min.js}"></script>
-    <script th:src="@{/webjars/bootstrap/3.3.7/js/bootstrap.min.js}"></script>
-
     <style>
         * {
             box-sizing: border-box;
@@ -21,17 +18,19 @@
 
         body {
             margin: 0;
+            min-height: 100vh;
             font-family: 'Segoe UI', Arial, sans-serif;
             background: #080f1e;
             color: #e2e8f0;
-            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
         /* Navigation */
         .navbar-custom {
             background: #101c32;
             border-bottom: 1px solid #263957;
-            padding: 18px 0;
+            padding: 13px 0;
         }
 
         .navbar-custom h3 {
@@ -39,12 +38,13 @@
             margin: 0;
             font-weight: bold;
             letter-spacing: 1px;
+            font-size: 21px;
         }
 
-        /* Hero Section */
+        /* Hero */
         .hero {
             text-align: center;
-            padding: 65px 15px 55px;
+            padding: 35px 15px 25px;
             background: radial-gradient(
                 ellipse at top,
                 #173c67 0%,
@@ -54,10 +54,10 @@
         }
 
         .hero h1 {
-            font-size: 46px;
+            font-size: 38px;
             font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 18px;
+            color: white;
+            margin: 0 0 12px;
         }
 
         .hero h1 span {
@@ -66,12 +66,8 @@
 
         .hero p {
             color: #94a3b8;
-            font-size: 17px;
-            line-height: 1.6;
-        }
-
-        .tech-tags {
-            margin-top: 25px;
+            font-size: 15px;
+            margin-bottom: 15px;
         }
 
         .tech-tags span {
@@ -79,46 +75,48 @@
             background: #172b45;
             border: 1px solid #2563eb;
             color: #7dd3fc;
-            padding: 9px 18px;
+            padding: 6px 14px;
             border-radius: 25px;
-            margin: 5px;
-            font-size: 13px;
+            margin: 3px;
+            font-size: 12px;
         }
 
         /* Main Content */
         .content-area {
-            max-width: 1050px;
-            margin: 35px auto;
+            width: 100%;
+            max-width: 850px;
+            margin: auto;
+            padding: 20px 15px;
         }
 
         .panel-custom {
             background: #111d30;
             border: 1px solid #263957;
-            border-radius: 14px;
-            padding: 30px;
-            margin-bottom: 28px;
+            border-radius: 12px;
+            padding: 24px 30px;
+            margin-bottom: 18px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
 
         .panel-custom h2 {
             color: #38bdf8;
-            font-size: 24px;
+            font-size: 21px;
             font-weight: bold;
-            margin: 0 0 28px;
+            margin: 0 0 20px;
         }
 
         /* Form */
         .panel-custom label {
             color: #cbd5e1;
-            font-size: 14px;
-            margin-bottom: 9px;
+            font-size: 13px;
+            margin-bottom: 7px;
         }
 
         .form-control {
             background: #0b1526;
             border: 1px solid #334766;
-            color: #ffffff;
-            height: 44px;
+            color: white;
+            height: 42px;
             border-radius: 7px;
             box-shadow: none;
         }
@@ -126,7 +124,7 @@
         .form-control:focus {
             background: #0b1526;
             border-color: #38bdf8;
-            color: #ffffff;
+            color: white;
             box-shadow: 0 0 8px rgba(56,189,248,0.25);
         }
 
@@ -139,9 +137,10 @@
             color: white;
             border: none;
             border-radius: 7px;
-            padding: 12px 30px;
+            padding: 12px 25px;
             font-weight: bold;
             transition: 0.3s;
+            width: 100%;
         }
 
         .btn-custom:hover {
@@ -150,75 +149,38 @@
             transform: translateY(-2px);
         }
 
-        /* Users Table */
-        .table-responsive {
-            border: none;
-        }
-
-        .table-custom {
-            width: 100%;
-            background: #0b1526;
-            color: #e2e8f0;
-            margin-bottom: 0;
-        }
-
-        .table-custom thead {
-            background: #173c67;
-            color: #7dd3fc;
-        }
-
-        .table-custom th {
-            padding: 16px !important;
-            border: 1px solid #263957 !important;
-        }
-
-        .table-custom td {
-            padding: 14px !important;
-            border: 1px solid #263957 !important;
-            color: #dbeafe;
-        }
-
-        .table-custom tbody tr:nth-child(odd) {
-            background: #13223a;
-        }
-
-        .table-custom tbody tr:hover {
-            background: #1b3555;
-        }
-
         /* Developer Profile */
         .developer {
             text-align: center;
-            padding: 40px 20px;
+            padding: 20px;
             background: linear-gradient(135deg, #10243e, #132d4b);
             border: 1px solid #2563eb;
-            border-radius: 14px;
-            margin-bottom: 25px;
+            border-radius: 12px;
         }
 
         .developer h2 {
-            color: #ffffff;
-            font-size: 29px;
+            color: white;
+            font-size: 24px;
             font-weight: bold;
-            margin-bottom: 12px;
+            margin: 0 0 8px;
         }
 
         .developer h4 {
             color: #38bdf8;
-            margin: 12px 0;
-            font-size: 20px;
+            margin: 7px 0;
+            font-size: 17px;
         }
 
         .developer p {
             color: #94a3b8;
-            font-size: 15px;
-            margin-top: 15px;
+            font-size: 13px;
+            margin: 10px 0;
         }
 
         .contact-btn {
             display: inline-block;
-            margin-top: 15px;
-            padding: 13px 28px;
+            margin-top: 5px;
+            padding: 10px 23px;
             color: white;
             background: #0ea5e9;
             text-decoration: none;
@@ -231,30 +193,30 @@
             background: #0284c7;
             color: white;
             text-decoration: none;
-            transform: translateY(-2px);
         }
 
         /* Footer */
         footer {
             text-align: center;
             color: #64748b;
-            padding: 22px;
+            padding: 12px;
             border-top: 1px solid #263957;
-            font-size: 13px;
+            font-size: 12px;
+            margin-top: auto;
         }
 
-        /* Mobile Responsive */
+        /* Responsive */
         @media(max-width: 600px) {
-            .hero h1 {
-                font-size: 32px;
+            .hero {
+                padding: 28px 10px 20px;
             }
 
-            .hero {
-                padding: 45px 12px;
+            .hero h1 {
+                font-size: 29px;
             }
 
             .content-area {
-                margin: 20px 10px;
+                padding: 15px 10px;
             }
 
             .panel-custom {
@@ -262,7 +224,35 @@
             }
 
             .developer h2 {
-                font-size: 23px;
+                font-size: 21px;
+            }
+        }
+
+        /* Compact screens */
+        @media(max-height: 750px) and (min-width: 601px) {
+            .hero {
+                padding: 20px 15px 15px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .content-area {
+                padding: 12px 15px;
+            }
+
+            .panel-custom {
+                padding: 18px 25px;
+                margin-bottom: 12px;
+            }
+
+            .panel-custom h2 {
+                margin-bottom: 12px;
+            }
+
+            .developer {
+                padding: 14px;
             }
         }
     </style>
@@ -297,6 +287,7 @@
 
     </section>
 
+    <!-- Main Content -->
     <div class="container content-area">
 
         <!-- Registration Form -->
@@ -306,37 +297,38 @@
 
             <form action="/save" method="post">
 
-                <div class="form-group">
-                    <label for="firstName">First Name</label>
+                <div class="row">
 
-                    <input type="text"
-                           id="firstName"
-                           name="firstName"
-                           class="form-control"
-                           placeholder="Enter your first name"
-                           required>
-                </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text"
+                               id="firstName"
+                               name="firstName"
+                               class="form-control"
+                               placeholder="First name"
+                               required>
+                    </div>
 
-                <div class="form-group">
-                    <label for="lastName">Last Name</label>
+                    <div class="col-sm-4 form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text"
+                               id="lastName"
+                               name="lastName"
+                               class="form-control"
+                               placeholder="Last name"
+                               required>
+                    </div>
 
-                    <input type="text"
-                           id="lastName"
-                           name="lastName"
-                           class="form-control"
-                           placeholder="Enter your last name"
-                           required>
-                </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               class="form-control"
+                               placeholder="Email address"
+                               required>
+                    </div>
 
-                <div class="form-group">
-                    <label for="email">Email Address</label>
-
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           class="form-control"
-                           placeholder="Enter your email"
-                           required>
                 </div>
 
                 <button type="submit" class="btn btn-custom">
@@ -344,33 +336,6 @@
                 </button>
 
             </form>
-
-        </div>
-
-        <!-- Saved Users -->
-        <div class="panel-custom">
-
-            <h2>Database | Registered Users</h2>
-
-            <div class="table-responsive">
-
-                <table id="usersTable"
-                       class="table table-custom table-bordered">
-
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>First Name</th>
-                            <th>Last Name</th>
-                            <th>Email</th>
-                        </tr>
-                    </thead>
-
-                    <tbody></tbody>
-
-                </table>
-
-            </div>
 
         </div>
 
@@ -400,62 +365,6 @@
         Spring Boot + MongoDB Application
     </footer>
 
-    <!-- Load Users From Backend -->
-    <script>
-        $(document).ready(function () {
-
-            $.ajax({
-
-                url: "/api/users",
-                type: "GET",
-
-                success: function (response) {
-
-                    $.each(response, function (i, item) {
-
-                        var row = $("<tr />");
-
-                        row.append(
-                            $("<td />").text(item.id)
-                        );
-
-                        row.append(
-                            $("<td />").text(item.firstName)
-                        );
-
-                        row.append(
-                            $("<td />").text(item.lastName)
-                        );
-
-                        row.append(
-                            $("<td />").text(item.email)
-                        );
-
-                        $("#usersTable tbody").append(row);
-
-                    });
-
-                },
-
-                error: function () {
-
-                    $("#usersTable tbody").append(
-                        $("<tr />").append(
-                            $("<td />", {
-                                colspan: 4,
-                                class: "text-center",
-                                text: "Unable to load users. Please check the application."
-                            })
-                        )
-                    );
-
-                }
-
-            });
-
-        });
-    </script>
-
 </body>
 </html>
-
+```
