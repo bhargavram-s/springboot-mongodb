@@ -18,8 +18,10 @@
 		<spring-boot.version>2.1.5.RELEASE</spring-boot.version>
                 <sonar.java.binaries>target/classes</sonar.java.binaries>
 		<sonar.exclusions>**/*.java</sonar.exclusions>
+		<!--
 		<sonar.host.url>http://18.117.131.175:9000/</sonar.host.url>
-		<sonar.login>squ_677929bfe5e2cfd37e55b4605441a810495795d7</sonar.login>
+			<sonar.login>squ_677929bfe5e2cfd37e55b4605441a810495795d7</sonar.login>
+			-->
 		<spring-cloud.version>Greenwich.RELEASE</spring-cloud.version>
 		<logstash-logback-encoder.version>6.1</logstash-logback-encoder.version>
 	</properties>

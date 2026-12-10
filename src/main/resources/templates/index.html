@@ -1,112 +1,461 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
 <head>
-<meta charset="UTF-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <title>Spring Boot | DevOps Application</title>
 
-<link rel="stylesheet" type="text/css"
-	th:href="@{/webjars/bootstrap/3.3.7/css/bootstrap.min.css}" />
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap/3.3.7/css/bootstrap.min.css}">
 
-<!-- include java script in the footer -->
-<script type="text/javascript"
-	th:src="@{/webjars/jquery/3.2.1/jquery.min.js/}"></script>
-<script type="text/javascript"
-	th:src="@{/webjars/bootstrap/3.3.7/js/bootstrap.min.js}"></script>
+    <script th:src="@{/webjars/jquery/3.2.1/jquery.min.js}"></script>
+    <script th:src="@{/webjars/bootstrap/3.3.7/js/bootstrap.min.js}"></script>
 
-<title>Spring Boot MongoDB Demo</title>
-<style>
-  body {
-    background-image: url('https://raw.githubusercontent.com/Loki-1/SpringBootApp/master/src/main/resources/templates/images/background.jpg');
-    background-size: cover;
-    background-position: center;
-    /* Optionally, you can set other properties like background-repeat, background-color, etc. */
-  }
-</style>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #080f1e;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar-custom {
+            background: #101c32;
+            border-bottom: 1px solid #263957;
+            padding: 18px 0;
+        }
+
+        .navbar-custom h3 {
+            color: #38bdf8;
+            margin: 0;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 65px 15px 55px;
+            background: radial-gradient(
+                ellipse at top,
+                #173c67 0%,
+                #101c32 55%,
+                #080f1e 100%
+            );
+        }
+
+        .hero h1 {
+            font-size: 46px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 span {
+            color: #38bdf8;
+        }
+
+        .hero p {
+            color: #94a3b8;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .tech-tags {
+            margin-top: 25px;
+        }
+
+        .tech-tags span {
+            display: inline-block;
+            background: #172b45;
+            border: 1px solid #2563eb;
+            color: #7dd3fc;
+            padding: 9px 18px;
+            border-radius: 25px;
+            margin: 5px;
+            font-size: 13px;
+        }
+
+        /* Main Content */
+        .content-area {
+            max-width: 1050px;
+            margin: 35px auto;
+        }
+
+        .panel-custom {
+            background: #111d30;
+            border: 1px solid #263957;
+            border-radius: 14px;
+            padding: 30px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .panel-custom h2 {
+            color: #38bdf8;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0 0 28px;
+        }
+
+        /* Form */
+        .panel-custom label {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .form-control {
+            background: #0b1526;
+            border: 1px solid #334766;
+            color: #ffffff;
+            height: 44px;
+            border-radius: 7px;
+            box-shadow: none;
+        }
+
+        .form-control:focus {
+            background: #0b1526;
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 0 8px rgba(56,189,248,0.25);
+        }
+
+        .form-control::placeholder {
+            color: #718096;
+        }
+
+        .btn-custom {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 12px 30px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-custom:hover {
+            background: #0284c7;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Users Table */
+        .table-responsive {
+            border: none;
+        }
+
+        .table-custom {
+            width: 100%;
+            background: #0b1526;
+            color: #e2e8f0;
+            margin-bottom: 0;
+        }
+
+        .table-custom thead {
+            background: #173c67;
+            color: #7dd3fc;
+        }
+
+        .table-custom th {
+            padding: 16px !important;
+            border: 1px solid #263957 !important;
+        }
+
+        .table-custom td {
+            padding: 14px !important;
+            border: 1px solid #263957 !important;
+            color: #dbeafe;
+        }
+
+        .table-custom tbody tr:nth-child(odd) {
+            background: #13223a;
+        }
+
+        .table-custom tbody tr:hover {
+            background: #1b3555;
+        }
+
+        /* Developer Profile */
+        .developer {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #10243e, #132d4b);
+            border: 1px solid #2563eb;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .developer h2 {
+            color: #ffffff;
+            font-size: 29px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .developer h4 {
+            color: #38bdf8;
+            margin: 12px 0;
+            font-size: 20px;
+        }
+
+        .developer p {
+            color: #94a3b8;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+
+        .contact-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 13px 28px;
+            color: white;
+            background: #0ea5e9;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .contact-btn:hover {
+            background: #0284c7;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 22px;
+            border-top: 1px solid #263957;
+            font-size: 13px;
+        }
+
+        /* Mobile Responsive */
+        @media(max-width: 600px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero {
+                padding: 45px 12px;
+            }
+
+            .content-area {
+                margin: 20px 10px;
+            }
+
+            .panel-custom {
+                padding: 20px;
+            }
+
+            .developer h2 {
+                font-size: 23px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-	<div class="container">
-		<h1 class="text-center">Application With Database</h1>
-		<div class="col-md-6">
-			<form name="saveUser" action="/save" method="post"
-				class="form-horizontal">
-				<div class="form-group">
-					<label for="firstName">First Name:</label> <input type="text"
-						id="firstName" class="form-control" placeholder="First Name"
-						name="firstName" />
-				</div>
+    <!-- Navigation -->
+    <nav class="navbar-custom">
+        <div class="container">
+            <h3>⚡ DEVOPS APPLICATION</h3>
+        </div>
+    </nav>
 
-				<div class="form-group">
-					<label for="lastName">Last Name:</label> <input type="text"
-						id="lastName" class="form-control" placeholder="Last Name"
-						name="lastName">
-				</div>
+    <!-- Hero Section -->
+    <section class="hero">
 
-				<div class="form-group">
-					<label for="email">Email:</label> <input type="email" id="email"
-						class="form-control" placeholder="Email" name="email">
-				</div>
-				<div class="form-group">
-					<button type="submit" class="btn btn-default">Submit</button>
-				</div>
-			</form>
-		</div>
+        <h1>Spring Boot <span>Application</span></h1>
 
+        <p>
+            Building Modern Applications with Spring Boot & MongoDB
+        </p>
 
-		<div class="col-md-12">
-			<h2>Saved Users List</h2>
-			<table id="usersTable" class="table table-striped">
-				<thead>
-					<tr>
-						<th>ID</th>
-						<th>First Name</th>
-						<th>Last Name</th>
-						<th>Email</th>
-					</tr>
-				</thead>
-				<tbody>
-				</tbody>
-			</table>
-		</div>
+        <div class="tech-tags">
+            <span>Java</span>
+            <span>Spring Boot</span>
+            <span>MongoDB</span>
+            <span>Docker</span>
+            <span>Jenkins</span>
+            <span>DevOps</span>
+        </div>
 
+    </section>
 
-		<div class="row-md-8">
-			<div class="col-md-3">
-				<img th:src="@{/img/Logo.png}" alt="logo" height="200">
-			</div>
-			<div class="col-md-8">
-				<h4 class="text-center">Lokesh Naagam - DevOps Engineer
-					Tata Consultancy Services</h4>
-				<h4 class="text-center">Contact :- +91-9493079164</h4>
-				<h4 class="text-center">Email :- lokesh.naagam@gmail.com</h4>
-				<h5 class="text-center">
-					How to reach me:- My <a href="http s://www.linkedin.com/in/lokesh-naagam/">LinkedIn, <a href="https://github.com/Loki-1"> github </a>
-				</h5>
-			</div>
-		</div>
+    <div class="container content-area">
 
-	</div>
+        <!-- Registration Form -->
+        <div class="panel-custom">
 
-	<script>
-		$.ajax({
-			url : "/api/users",
+            <h2>+ Register New User</h2>
 
-			success : function(response) {
-				$.each(response, function(i, item) {
-					var row = $("<tr />");
-					$("#usersTable").append(row);
+            <form action="/save" method="post">
 
-					row.append($("<td>" + item.id + "</td>"));
-					row.append($("<td>" + item.firstName + "</td>"));
-					row.append($("<td>" + item.lastName + "</td>"));
-					row.append($("<td>" + item.email + "</td>"));
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
 
-				});
-			}
-		})
-	</script>
+                    <input type="text"
+                           id="firstName"
+                           name="firstName"
+                           class="form-control"
+                           placeholder="Enter your first name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+
+                    <input type="text"
+                           id="lastName"
+                           name="lastName"
+                           class="form-control"
+                           placeholder="Enter your last name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           class="form-control"
+                           placeholder="Enter your email"
+                           required>
+                </div>
+
+                <button type="submit" class="btn btn-custom">
+                    Submit Registration →
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- Saved Users -->
+        <div class="panel-custom">
+
+            <h2>Database | Registered Users</h2>
+
+            <div class="table-responsive">
+
+                <table id="usersTable"
+                       class="table table-custom table-bordered">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+
+                    <tbody></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- Developer Profile -->
+        <div class="developer">
+
+            <h2>Bhargavram Sabbavarapu</h2>
+
+            <h4>DevOps Engineer</h4>
+
+            <p>
+                Passionate about Cloud Computing, Automation,
+                CI/CD and Modern DevOps Technologies.
+            </p>
+
+            <a href="tel:9666837446" class="contact-btn">
+                ☎ Contact: 9666837446
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        © 2026 Bhargavram Sabbavarapu |
+        Spring Boot + MongoDB Application
+    </footer>
+
+    <!-- Load Users From Backend -->
+    <script>
+        $(document).ready(function () {
+
+            $.ajax({
+
+                url: "/api/users",
+                type: "GET",
+
+                success: function (response) {
+
+                    $.each(response, function (i, item) {
+
+                        var row = $("<tr />");
+
+                        row.append(
+                            $("<td />").text(item.id)
+                        );
+
+                        row.append(
+                            $("<td />").text(item.firstName)
+                        );
+
+                        row.append(
+                            $("<td />").text(item.lastName)
+                        );
+
+                        row.append(
+                            $("<td />").text(item.email)
+                        );
+
+                        $("#usersTable tbody").append(row);
+
+                    });
+
+                },
+
+                error: function () {
+
+                    $("#usersTable tbody").append(
+                        $("<tr />").append(
+                            $("<td />", {
+                                colspan: 4,
+                                class: "text-center",
+                                text: "Unable to load users. Please check the application."
+                            })
+                        )
+                    );
+
+                }
+
+            });
+
+        });
+    </script>
+
 </body>
 </html>
+
