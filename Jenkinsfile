@@ -1,26 +1,48 @@
 pipeline {
     agent any
+
+    environment {
+        AWS_REGION     = 'us-east-1'
+        EKS_CLUSTER    = 'springboot-eks'
+        ECR_REGISTRY   = '130280584183.dkr.ecr.us-east-1.amazonaws.com'
+        ECR_REPOSITORY = 'springboot-mongodb'
+        K8S_NAMESPACE  = 'springboot'
+    }
+
     stages {
-        stage('Git Checkout') {
+        stage('Git checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/bhargavram-s/springboot-mongodb.git'
+                git branch: 'main',
+                    url: 'https://github.com/bhargavram-s/springboot-mongodb.git'
             }
         }
+
         stage('Build') {
             steps {
                 sh 'mvn clean package'
             }
         }
+
         stage('Sonarscan') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                sh 'mvn sonar:sonar'
+                    sh 'mvn sonar:sonar'
                 }
             }
         }
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
         stage('Docker Build') {
             steps {
                 sh 'docker build -t springboot-mongodb:$BUILD_NUMBER .'
+                sh 'docker tag springboot-mongodb:$BUILD_NUMBER $ECR_REGISTRY/$ECR_REPOSITORY:$BUILD_NUMBER'
+                // Add Docker build steps here.
             }
         }
         stage('Trivy Scan') {
@@ -28,36 +50,55 @@ pipeline {
                 sh 'trivy image springboot-mongodb:$BUILD_NUMBER'
             }
         }
-        stage('Docker Push') {
+        stage('ECR PUSH'){
             steps {
                 withCredentials([
-                    usernamePassword(credentialsId: 'dockerhub-creds', 
-                    usernameVariable: 'DOCKER_USERNAME',
-                    passwordVariable: 'DOCKER_PASSWORD')]) {
-                sh 'echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin'
-                sh 'docker tag springboot-mongodb:$BUILD_NUMBER $DOCKER_USERNAME/springboot-mongodb:$BUILD_NUMBER'
-                sh 'docker push $DOCKER_USERNAME/springboot-mongodb:$BUILD_NUMBER'
-                    }
+                    usernamePassword(
+                    credentialsId: 'aws-jenkins-creds',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    sh 'export AWS_DEFAULT_REGION=$AWS_REGION'
+                    sh 'aws sts get-caller-identity'
+                    sh 'aws ecr get-login-password --region $AWS_REGION |docker login --username AWS --password-stdin $ECR_REGISTRY'
+                    sh 'aws ecr describe-repositories --repository-names springboot-mongodb'
+                    sh 'docker push $ECR_REGISTRY/$ECR_REPOSITORY:$BUILD_NUMBER'
+                }
             }
         }
-        stage('Deploy to GKE') {
+        stage('EKS Deployment') {
             steps {
-                sh 'gcloud container clusters get-credentials springboot --zone us-central1-a'
-                sh 'sed -i "s|bhargavram2309/springboot-mongodb:latest|bhargavram2309/springboot-mongodb:$BUILD_NUMBER|g" springbootweb.yml'
-                sh 'kubectl apply -f sbcm.yml && kubectl apply -f sbsecret.yml && kubectl apply -f springbootweb.yml'              
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'aws-jenkins-creds',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    sh '''
+                        export AWS_DEFAULT_REGION=$AWS_REGION
+
+                        # Connect Jenkins to EKS
+                        aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER
+
+                        # Update application image to the new ECR image
+                        sed -i "s|bhargavram2309/springboot-mongodb:latest|$ECR_REGISTRY/$ECR_REPOSITORY:$BUILD_NUMBER|g" springbootweb.yml
+
+                        # Apply Kubernetes resources
+                        kubectl apply -f sbcm.yml -n $K8S_NAMESPACE
+                        kubectl apply -f sbsecret.yml -n $K8S_NAMESPACE
+                        kubectl apply -f springbootweb.yml -n $K8S_NAMESPACE
+
+                        # Check deployment
+                        kubectl rollout status deployment/springbootweb-deployment \
+                            -n $K8S_NAMESPACE --timeout=180s
+
+                        kubectl get pods -n $K8S_NAMESPACE
+                        kubectl get services -n $K8S_NAMESPACE
+                    '''
+                }
             }
-        }
-    }
-    post
-    {
-        success {
-            echo "Build $BUILD_NUMBER succeeded"
-        }
-        failure{
-            echo "Build $BUILD_NUMBER failed"
-        } 
-        always{
-            cleanWs()
         }
     }
 }
