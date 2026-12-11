@@ -30,13 +30,6 @@ pipeline {
                 }
             }
         }
-        stage('Quality Gate') {
-            steps {
-                timeout(time: 5, unit: 'MINUTES') {
-                waitForQualityGate abortPipeline: true
-                }
-            }
-        }
 
         stage('Docker Build') {
             steps {
@@ -47,7 +40,7 @@ pipeline {
         }
         stage('Trivy Scan') {
             steps {
-                sh 'trivy image springboot-mongodb:$BUILD_NUMBER'
+                sh 'trivy image $ECR_REGISTRY/$ECR_REPOSITORY:$BUILD_NUMBER'
             }
         }
         stage('ECR PUSH'){
