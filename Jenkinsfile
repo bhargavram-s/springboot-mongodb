@@ -23,6 +23,11 @@ pipeline {
                 sh 'docker build -t springboot-mongodb:$BUILD_NUMBER .'
             }
         }
+        stage('Trivy Scan') {
+            steps {
+                sh 'trivy image springboot-mongodb:$BUILD_NUMBER'
+            }
+        }
         stage('Docker Push') {
             steps {
                 withCredentials([
@@ -39,9 +44,20 @@ pipeline {
             steps {
                 sh 'gcloud container clusters get-credentials springboot --zone us-central1-a'
                 sh 'sed -i "s|bhargavram2309/springboot-mongodb:latest|bhargavram2309/springboot-mongodb:$BUILD_NUMBER|g" springbootweb.yml'
-                sh 'kubectl apply -f spcm.yml && kubectl apply -f sbsecret.yml && kubectl apply -f springbootweb.yml'              
+                sh 'kubectl apply -f sbcm.yml && kubectl apply -f sbsecret.yml && kubectl apply -f springbootweb.yml'              
             }
         }
-
+    }
+    post
+    {
+        success {
+            echo "Build $BUILD_NUMBER succeeded"
+        }
+        failure{
+            echo "Build $BUILD_NUMBER failed"
+        } 
+        always{
+            cleanWs()
+        }
     }
 }
