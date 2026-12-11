@@ -1,0 +1,99 @@
+---
+apiVersion: apps/v1 
+kind: Deployment
+metadata:
+  name: springbootweb-deployment
+  namespace: springboot
+  labels:
+    app: springbootweb
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: springbootweb
+  template:
+    metadata:
+      labels:
+        app: springbootweb
+    spec: 
+      containers:
+      - name: springbootweb-container
+        image: bhargavram2309/springboot-mongodb:latest
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - configMapRef:
+            name: springboot-cm
+        - secretRef:
+            name: springboot-secret
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb-deployment
+  namespace: springboot
+  labels:
+    app: mongodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+      - name: mongodb-container
+        image: mongo:4.4
+        ports:
+        - containerPort: 27017
+        env:
+        - name: MONGO_INITDB_ROOT_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: springboot-cm
+              key: MONGO_DB_USERNAME
+
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: springboot-secret
+              key: MONGO_DB_PASSWORD
+      
+---
+apiVersion: v1
+kind:  Service
+metadata:
+  name: springbootweb-service
+  namespace: springboot
+spec:
+  type: LoadBalancer
+  selector: 
+    app: springbootweb
+  ports:
+  - port: 80
+    targetPort: 8080  
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-service
+  namespace: springboot
+spec:
+  type: ClusterIP
+  selector:
+    app: mongodb
+  ports:
+  - port: 27017
+    targetPort: 27017
